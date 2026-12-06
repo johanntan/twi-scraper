@@ -28,6 +28,31 @@ def test_markdown_formatting_and_minimal_escaping():
     assert "\\- not a list  \nline two" in md
 
 
+def md_line(*nodes):
+    return chapter_markdown(Chapter("t", None, [para(*nodes)])).split("\n\n", 1)[1].strip()
+
+
+def test_emphasis_markers_always_parse():
+    # A closing "*" between punctuation and a letter isn't emphasis in CommonMark;
+    # the punctuation moves outside the markers instead.
+    assert md_line(Em([Text("older than he was—")]), Text("Ceria sighed.")) == "*older than he was*—Ceria sighed."
+    assert md_line(Em([Text("Relic-")]), Text("class magic")) == "*Relic*-class magic"
+    assert md_line(Text("He "), Em([Text("forgot—")]), Text("it was")) == "He *forgot*—it was"
+    # Left alone where it already works.
+    assert md_line(Text("Colth—"), Em([Text("Colth")]), Text(" was")) == "Colth—*Colth* was"
+    assert md_line(Em([Text("here.")]), Text(" Everyone")) == "*here.* Everyone"
+    # Emphasis on bare punctuation is dropped.
+    assert md_line(Text("She hmmed"), Em([Text(",")]), Text(" then")) == "She hmmed, then"
+    # Neighbouring runs join instead of forming "**".
+    assert md_line(Em([Text("‘Does not")]), Em([Text("…")]), Text("this")) == "‘*Does not*…this"
+    assert md_line(Strong([Text("The ")]), Em([Strong([Text("Ship")])]), Strong([Text("’s here.")])) == \
+        "**The *Ship*’s here.**"
+    # A neighbour's markers count as part of the run.
+    assert md_line(Em([Text("again—")]), Strong([Text("I will")])) == "*again*—**I will**"
+    # Italic inside italic is flattened.
+    assert md_line(Em([Text("Doom"), Em([Text("bringers.")])])) == "*Doombringers.*"
+
+
 def test_single_chapter_drops_site_links_keeps_text():
     ch = Chapter("Solstice (Pt. 3)", None, [para(Link(S4, [Em([Text("Changed.")])]))])
     assert chapter_markdown(ch).strip().endswith("*Changed.*")

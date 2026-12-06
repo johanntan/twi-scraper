@@ -7,6 +7,15 @@ what changed for them, not how the code changed.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-06
+
+### Fixed
+
+- Markdown output no longer leaves stray asterisks in the text. Italic or bold that started
+  or ended on a dash or other punctuation, right next to a letter, wasn't valid emphasis, so
+  readers showed the `*` characters. About 2,300 paragraphs across the cached chapters were
+  affected, for example in 10.81 H.
+
 ## [0.1.2] - 2026-11-14
 
 ### Fixed
