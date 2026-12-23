@@ -52,6 +52,11 @@ ANNOUNCE_WORDS = re.compile(
     r"\b(patreon|patrons?|author|audiobook|ebook|pre-?order|release[sd]?|update|"
     r"(?:on|monthly|month-long) break|public readers|chapter|warning|password|summary|"
     r"discord|webcomic)\b", re.I)
+# Openings that belong to the story: in-world notes about a book, when a chapter is set,
+# non-canon notices. An allowlist, because promos share their formatting (see CLAUDE.md).
+CONTEXT_NOTE = re.compile(
+    r"^\W*this (?:book(?:,| was found\b)|chapter (?:begins|covers)\b)|"
+    r"\bthis event took place\b|\bnon-?canon", re.I)
 
 CONTENT_WARNING_TEXT = "Content warning: this chapter has a trigger warning for disturbing content."
 
@@ -366,7 +371,7 @@ def _note_end(blocks: list, i: int) -> int:
 
 def _leading_notes(blocks: list) -> tuple[int, list[tuple[int, int]]]:
     """Where the story starts after any opening announcements, plus the spans of
-    opening author's notes among them (kept when notes are kept)."""
+    opening author's notes (kept when notes are kept) and context notes (always kept)."""
     i, notes = 0, []
     while i < len(blocks):
         b = blocks[i]
@@ -377,6 +382,8 @@ def _leading_notes(blocks: list) -> tuple[int, list[tuple[int, int]]]:
             notes.append((i, end))
             i = end
         elif n := _wrapped_group(blocks, i):
+            if CONTEXT_NOTE.search(_text(b)):
+                notes.append((i, i + n))
             i += n
         elif _is_link_only(b):
             i += 1
@@ -392,9 +399,10 @@ def _leading_end(blocks: list) -> int:
 
 def _strip_leading(blocks: list, res: CleanResult, keep_notes: bool = False) -> list:
     """Remove opening announcements (promos, bracketed notices). In keep-notes
-    mode an opening "Author's Note" paragraph stays."""
+    mode an opening "Author's Note" paragraph stays; context notes always do."""
     end, notes = _leading_notes(blocks)
-    kept = [b for a, z in notes for b in blocks[a:z]] if keep_notes else []
+    kept = [b for a, z in notes if keep_notes or CONTEXT_NOTE.search(_text(blocks[a]))
+            for b in blocks[a:z]]
     kept_ids = {id(b) for b in kept}
     removed = [b for b in blocks[:end]
                if id(b) not in kept_ids and not _is_blank(b) and not isinstance(b, Rule)]
@@ -550,6 +558,8 @@ def _strip_author_note(blocks: list, res: CleanResult) -> list:
         if i >= len(blocks) * 0.5:
             res.log.append(f"removed author's note and everything after it ({len(blocks) - i} paragraphs)")
             return blocks[:i]
+        if CONTEXT_NOTE.search(_text(b)):
+            continue
         end = _note_end(blocks, i)
         res.log.append(f"removed a mid-chapter author's note: {_text(b)[:120]}")
         return blocks[:i] + _strip_author_note(blocks[end:], res)

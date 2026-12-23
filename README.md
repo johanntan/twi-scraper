@@ -7,7 +7,8 @@ Download [The Wandering Inn](https://wanderinginn.com) as clean, screen-reader-f
 Markdown or EPUB files.
 
 - Single chapters → Markdown, with the author's notes kept under an "Author's Note" heading.
-- Whole volumes → EPUB, with the author's notes and announcements removed.
+- Whole volumes → EPUB, with the author's notes and announcements removed. Opening notes that give
+  context for the story, such as a non-canon notice, stay.
 - Gallery images, fan-art credits and Previous/Next links are always removed.
 - The author's dash separators (`——`, `—-`) become a real separator: `***` in Markdown,
   `<hr/>` in EPUB.

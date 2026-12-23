@@ -7,6 +7,15 @@ what changed for them, not how the code changed.
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-23
+
+### Fixed
+
+- Opening notes that give context for the story are no longer removed as announcements, in
+  volumes or single chapters: the in-world book notes in Interlude – The Antinium Wars, the
+  non-canon notice in The Depthless Doctor, and the notes on when 10.47 S, 10.59 T and
+  Interlude – Vernoue take place. ([#1](https://github.com/johanntan/twi-scraper/issues/1))
+
 ## [0.1.3] - 2026-12-06
 
 ### Fixed

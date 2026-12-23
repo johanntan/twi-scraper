@@ -135,6 +135,26 @@ def test_opening_author_note_kept_only_when_notes_kept():
     assert texts(clean(html).blocks) == ["Story."] * 4
 
 
+def test_opening_context_notes_kept_in_both_modes():
+    # Interlude – The Antinium Wars, 10.47 S, 10.59 T, Interlude – Vernoue.
+    for note in ("(This book, <em>A History</em>, was widely sold.)", "(This book was found by a Runner.)",
+                 "<strong>(This chapter begins after 1.00.)</strong>", "(This chapter covers the past.)",
+                 "(By a rough count, this event took place later.)"):
+        html = article(f"<p>(Audiobook out now!)</p><p>{note}</p><p>&nbsp;</p>" + "<p>Story.</p>" * 4)
+        for keep in (True, False):
+            out = texts(clean(html, keep_notes=keep).blocks)
+            assert len(out) == 5 and out[0].startswith("(") and "Audiobook" not in out[0]
+
+
+def test_non_canon_author_note_kept_but_closing_note_still_removed():
+    # The Depthless Doctor: a labelled note of several paragraphs.
+    html = article(
+        "<p><strong>Author’s Note: a non-canonical side story.</strong></p><p><strong>A myth.</strong></p>"
+        "<p>&nbsp;</p>" + "<p>Story.</p>" * 6 + "<p>Author’s Note: thanks, this was non-canon.</p>"
+    )
+    assert texts(clean(html).blocks) == ["Author’s Note: a non-canonical side story.", "A myth."] + ["Story."] * 6
+
+
 def test_multi_paragraph_bracket_announcement_and_promo_links():
     html = article(
         "<p>[To celebrate the audiobook release on April 30th…</p><p>Undead and more.</p>"

@@ -56,6 +56,11 @@ the public release notes). Name the chapter and describe the change instead.
   `volume` and `book` default to EPUB and **strip notes**. `--keep-notes` / `--no-notes` override.
 - Opening announcements (promos, bracketed notices) are removed in both modes. Keep-notes mode
   only keeps an opening "Author's Note" paragraph.
+- Exception (issue #1): opening notes that give story context stay in both modes
+  (`clean.CONTEXT_NOTE`): Antinium Wars book notes, "This chapter begins/covers…" (10.47 S,
+  10.59 T), Vernoue Pt. 1, and the non-canon author's note on The Depthless Doctor. It matches
+  wording because bold and links don't separate these from promos. Trigger warnings are
+  replaced by `CONTENT_WARNING_TEXT`.
 - Gallery images, fan-art credits and nav links are always removed.
 - Tales of Innworld are excluded from volumes, along with "Crossover Comic" and "Announcement"
   posts (`EXTRA_TITLES`). `--include-extras` keeps them.
@@ -89,6 +94,8 @@ the public release notes). Name the chapter and describe the change instead.
   chapter URL (the session needs `PHPSESSID`). A wrong password renders
   `HYBRID_BAD_PASSWORD = "1"`. Applies to the newest chapter, many rewritten Volume 1–2 chapters
   (1.01–1.10, 2.00–2.10…), and **every archive chapter checked**.
+  Unlocking with a real password works (Volumes 1 and 2 downloaded in full, 2026-12-23), and the
+  unlocked pages use `article.twi-article`.
 - **WordPress lock**: `input[name=post_password]`. POST `post_password` to
   `/wp-login.php?action=postpass&wpe-login=true`, then GET with a **cache-busting query**
   (`?nc=…`). Without it the CDN serves the locked copy even when the cookie is valid. Used by
@@ -129,9 +136,5 @@ the public release notes). Name the chapter and describe the change instead.
 
 ## Unverified
 
-- **A successful Patreon `hybrid_pass` unlock.** I have no password. The flow is built from the
-  site's form and the wrong-password path works. If the user reports a failure, inspect the
-  POST response. It may redirect, or need the `nc` GET (which `Site.unlock` already falls back
-  to).
 - Whether unlocked archive chapters use `article.twi-article`. If not, the container fallback
   in `parse_page` should still find the text.
